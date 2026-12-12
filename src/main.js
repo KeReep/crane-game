@@ -3,6 +3,7 @@ import './style.css';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { wallColor, floorMat, bodyMat, silverMat, accentMat,
          holeMat, glassMat, bulbMat, prizeMats } from './materials.js';
+import { update } from 'three/examples/jsm/libs/tween.module.js';
 
 // ------------------------
 // Scene, Kamera, Renderer
@@ -68,7 +69,7 @@ add(machine, new THREE.BoxGeometry(4.2, 1.0, 4.2), bodyMat, [0, 0.5, 0]);
 add(machine, new THREE.BoxGeometry(3.8, 0.05, 3.8), silverMat, [0, 1.0, 0]);
 
 // Pillar dan trim
-const pillarGeo = new THREE.BoxGeometry(0.18, 3.8, 0.18);
+const pillarGeo = new THREE.BoxGeometry(0.18, 5, 0.18);
 const trimZ = new THREE.BoxGeometry(3.74, 0.2, 0.16);
 const trimX = new THREE.BoxGeometry(0.16, 0.2, 3.74);
 
@@ -80,11 +81,11 @@ for (const s of [-1, 1]) {
   add(machine, trimZ, bodyMat, [0, 1.0, 1.96 * s]);
 }
 // Atap
-add(machine, new THREE.BoxGeometry(4.3, 0.5, 4.3), bodyMat, [0, 5.0, 0]);
+add(machine, new THREE.BoxGeometry(4.3, 0.5, 4.3), bodyMat, [0, 5.5, 0]);
 
 // Kaca
-const kacaX = new THREE.BoxGeometry(0.04, 3.74, 3.74);
-const kacaZ = new THREE.BoxGeometry(3.74, 3.74, 0.04);
+const kacaX = new THREE.BoxGeometry(0.04, 5, 3.74);
+const kacaZ = new THREE.BoxGeometry(3.74, 5, 0.04);
 
 for (const s of [-1, 1]) {
   add(machine, kacaX, glassMat, [1.96 * s, 2.9, 0]).castShadow = false;
@@ -104,29 +105,29 @@ for (const s of [-1, 1]) {
 }
 
 // Lampu
-add(machine, new THREE.CylinderGeometry(0.5, 0.45, 0.2, 16), bodyMat, [0, 4.7, 0]);
-add(machine, new THREE.SphereGeometry(0.2, 16, 16), bulbMat,[0, 4.55, 0]);
+add(machine, new THREE.CylinderGeometry(0.5, 0.45, 0.2, 16), bodyMat, [0, 5.2, 0]);
+add(machine, new THREE.SphereGeometry(0.2, 16, 16), bulbMat,[0, 5.1, 0]);
 
 const bulbLight = new THREE.PointLight(0xffeb8b, 5, 10);
-bulbLight.position.set(0, 4.2, 0);
+bulbLight.position.set(0, 5, 0);
 machine.add(bulbLight);
 
 // ------------------------
 // Crane
 // ------------------------
-const cranePillarGeo = new THREE.BoxGeometry(0.15, 0.9, 0.15);
+const cranePillarGeo = new THREE.BoxGeometry(0.15, 1, 0.15);
 const relCraneGeo = new THREE.CylinderGeometry(0.05, 0.05, 3.7, 16)
 
 for (const s of [-1, 1]) {
-  add(machine, cranePillarGeo, bodyMat, [1.78, 4.3, 1.78 * s]);
-  add(machine, cranePillarGeo, bodyMat, [-1.78, 4.3, 1.78 * s]);
+  add(machine, cranePillarGeo, bodyMat, [1.78, 4.8, 1.78 * s]);
+  add(machine, cranePillarGeo, bodyMat, [-1.78, 4.8, 1.78 * s]);
   
-  add(machine, relCraneGeo, bodyMat, [1.78 * s, 4, 0], [Math.PI / 2, 0, 0])
+  add(machine, relCraneGeo, bodyMat, [1.78 * s, 5, 0], [Math.PI / 2, 0, 0])
   add(machine, relCraneGeo, bodyMat, [1.78 * s, 4.5, 0], [Math.PI / 2, 0, 0])
 }
 
 const craneBridge = new THREE.Group();
-craneBridge.position.y = 4;
+craneBridge.position.y = 4.5;
 machine.add(craneBridge);
 
 // Slider crane
@@ -141,32 +142,102 @@ const clawCarriage = new THREE.Group();
 craneBridge.add(clawCarriage);
 
 add(clawCarriage, new THREE.BoxGeometry(0.45, 0.4, 0.45), accentMat, [0, 0, 0]);
-add(clawCarriage, new THREE.CylinderGeometry(0.03, 0.03, 0.75, 16), silverMat, [0, -0.5, 0]);
-
+const cableBaseLen = 0.75;
+const cable = add(
+  clawCarriage,
+  new THREE.CylinderGeometry(0.03, 0.03, cableBaseLen, 16),
+  silverMat, [0, -0.5, 0]
+);
 // Kepala capit
 const clawHead = new THREE.Group();
 clawHead.position.y = -0.88;
 clawCarriage.add(clawHead);
 
-// Hub hitam atas & poros tengah/bawah
+// Hub capit
 add(clawHead, new THREE.CylinderGeometry(0.16, 0.16, 0.28, 16), bodyMat, [0, -0.14, 0]);
 
 // Geometri 3 jari capit
 const upperArmGeo = new THREE.BoxGeometry(0.06, 0.42, 0.08);
-const linkGeo = new THREE.BoxGeometry(0.04, 0.24, 0.05);
 const tipGeo = new THREE.BoxGeometry(0.06, 0.34, 0.08);
 
+const fingerPivots = [];
 for (let i = 0; i < 3; i++) {
   const fingerPivot = new THREE.Group();
   fingerPivot.rotation.y = (i * Math.PI * 2) / 3;
   clawHead.add(fingerPivot);
+  fingerPivots.push(fingerPivot);
 
   // Lengan atas perak miring keluar-bawah
   add(fingerPivot, upperArmGeo, silverMat, [0.22, -0.34, 0], [0, 0, 0.45]);
 
-
   // Cakar oranye di bagian bawah melengkung masuk ke dalam
   add(fingerPivot, tipGeo, accentMat, [0.26, -0.66, 0], [0, 0, -0.35]);
+}
+
+// ------------------------
+// Animasi
+// ------------------------
+const keys = {};
+window.addEventListener('keydown', (e) => {
+  keys[e.code] = true;
+  if (e.code === 'Space' && clawState === 'idle') {
+    clawState = 'dropping';
+  }
+});
+window.addEventListener('keyup', (e) => {
+  keys[e.code] = false;
+});
+
+let clawState = 'idle'; // 'idle' | 'dropping' | 'closing' | 'lifting'
+const baseHeadY = -0.88;
+const minHeadY = -2.25;
+let gripAmount = 0;
+
+function updateClaw() {
+  const moveSpeed = 0.035;
+  const bound = 1.35;
+
+  const cableTopY = -0.20;
+  const cableLen = Math.max(0.05, cableTopY - clawHead.position.y);
+  cable.scale.y = cableLen / cableBaseLen;    
+  cable.position.y = (cableTopY + clawHead.position.y) * 0.5;
+
+  if (clawState === 'idle') {
+    if (keys['ArrowLeft'] || keys['KeyA']) clawCarriage.position.x -= moveSpeed;
+    if (keys['ArrowRight'] || keys['KeyD']) clawCarriage.position.x += moveSpeed;
+    if (keys['ArrowUp'] || keys['KeyW']) craneBridge.position.z -= moveSpeed;
+    if (keys['ArrowDown'] || keys['KeyS']) craneBridge.position.z += moveSpeed;
+
+    clawCarriage.position.x = THREE.MathUtils.clamp(clawCarriage.position.x, -bound, bound);
+    craneBridge.position.z = THREE.MathUtils.clamp(craneBridge.position.z, -bound, bound);
+  }
+
+  if (clawState === 'dropping') {
+    clawHead.position.y -= 0.025;
+    gripAmount = THREE.MathUtils.lerp(gripAmount, 0, 0.15);
+    if (clawHead.position.y <= minHeadY) {
+      clawHead.position.y = minHeadY;
+      clawState = 'closing';
+    }
+  } else if (clawState === 'closing') {
+    gripAmount = THREE.MathUtils.lerp(gripAmount, 1, 0.12);
+    if (gripAmount > 0.95) {
+      gripAmount = 1;
+      clawState = 'lifting';
+    }
+  } else if (clawState === 'lifting') {
+    clawHead.position.y += 0.025;
+    if (clawHead.position.y >= baseHeadY) {
+      clawHead.position.y = baseHeadY;
+      clawState = 'idle';
+    }
+  } else {
+    gripAmount = THREE.MathUtils.lerp(gripAmount, 0, 0.1);
+  }
+
+  for (const pivot of fingerPivots) {
+    pivot.rotation.z = -gripAmount * 0.28;
+  }
 }
 
 // ------------------------
@@ -174,6 +245,7 @@ for (let i = 0; i < 3; i++) {
 // ------------------------
 function animate() {
   requestAnimationFrame(animate);
+  updateClaw();
   controls.update();
   renderer.render(scene, camera);
 }
