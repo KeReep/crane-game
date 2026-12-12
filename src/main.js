@@ -91,6 +91,26 @@ for (const s of [-1, 1]) {
   add(machine, kacaZ, glassMat, [0, 2.9, 1.96 * s]).castShadow = false;
 }
 
+// Drop Zone
+add(machine, new THREE.BoxGeometry(1.1, 0.55, 1.1), accentMat, [-1.3, 1.30, 1.3]);
+add(machine, new THREE.BoxGeometry(0.9, 0.02, 0.9), holeMat, [-1.3, 1.585, 1.3]);
+
+const dropTrimX = new THREE.BoxGeometry(0.1, 0.05, 0.9);
+const dropTrimZ = new THREE.BoxGeometry(1.1, 0.05, 0.1);
+
+for (const s of [-1, 1]) {
+  add(machine, dropTrimZ, accentMat, [-1.3, 1.6, 1.3 + 0.5 * s]);
+  add(machine, dropTrimX, accentMat, [-1.3 + 0.5 * s, 1.6, 1.3]);
+}
+
+// Lampu
+add(machine, new THREE.CylinderGeometry(0.5, 0.45, 0.2, 16), bodyMat, [0, 4.7, 0]);
+add(machine, new THREE.SphereGeometry(0.2, 16, 16), bulbMat,[0, 4.55, 0]);
+
+const bulbLight = new THREE.PointLight(0xffeb8b, 5, 10);
+bulbLight.position.set(0, 4.2, 0);
+machine.add(bulbLight);
+
 // ------------------------
 // LOOP
 // ------------------------
