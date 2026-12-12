@@ -112,6 +112,64 @@ bulbLight.position.set(0, 4.2, 0);
 machine.add(bulbLight);
 
 // ------------------------
+// Crane
+// ------------------------
+const cranePillarGeo = new THREE.BoxGeometry(0.15, 0.9, 0.15);
+const relCraneGeo = new THREE.CylinderGeometry(0.05, 0.05, 3.7, 16)
+
+for (const s of [-1, 1]) {
+  add(machine, cranePillarGeo, bodyMat, [1.78, 4.3, 1.78 * s]);
+  add(machine, cranePillarGeo, bodyMat, [-1.78, 4.3, 1.78 * s]);
+  
+  add(machine, relCraneGeo, bodyMat, [1.78 * s, 4, 0], [Math.PI / 2, 0, 0])
+  add(machine, relCraneGeo, bodyMat, [1.78 * s, 4.5, 0], [Math.PI / 2, 0, 0])
+}
+
+const craneBridge = new THREE.Group();
+craneBridge.position.y = 4;
+machine.add(craneBridge);
+
+// Slider crane
+const sliderGeo = new THREE.BoxGeometry(0.25, 0.3, 0.5);
+for (const s of [-1, 1]) {
+  add(craneBridge, sliderGeo, accentMat, [1.78 * s, 0, 0])
+}
+add(craneBridge, new THREE.BoxGeometry(3.6, 0.15, 0.3), silverMat,[0,0,0])
+
+// Capit
+const clawCarriage = new THREE.Group();
+craneBridge.add(clawCarriage);
+
+add(clawCarriage, new THREE.BoxGeometry(0.45, 0.4, 0.45), accentMat, [0, 0, 0]);
+add(clawCarriage, new THREE.CylinderGeometry(0.03, 0.03, 0.75, 16), silverMat, [0, -0.5, 0]);
+
+// Kepala capit
+const clawHead = new THREE.Group();
+clawHead.position.y = -0.88;
+clawCarriage.add(clawHead);
+
+// Hub hitam atas & poros tengah/bawah
+add(clawHead, new THREE.CylinderGeometry(0.16, 0.16, 0.28, 16), bodyMat, [0, -0.14, 0]);
+
+// Geometri 3 jari capit
+const upperArmGeo = new THREE.BoxGeometry(0.06, 0.42, 0.08);
+const linkGeo = new THREE.BoxGeometry(0.04, 0.24, 0.05);
+const tipGeo = new THREE.BoxGeometry(0.06, 0.34, 0.08);
+
+for (let i = 0; i < 3; i++) {
+  const fingerPivot = new THREE.Group();
+  fingerPivot.rotation.y = (i * Math.PI * 2) / 3;
+  clawHead.add(fingerPivot);
+
+  // Lengan atas perak miring keluar-bawah
+  add(fingerPivot, upperArmGeo, silverMat, [0.22, -0.34, 0], [0, 0, 0.45]);
+
+
+  // Cakar oranye di bagian bawah melengkung masuk ke dalam
+  add(fingerPivot, tipGeo, accentMat, [0.26, -0.66, 0], [0, 0, -0.35]);
+}
+
+// ------------------------
 // LOOP
 // ------------------------
 function animate() {
