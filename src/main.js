@@ -1,0 +1,103 @@
+import * as THREE from 'three';
+import './style.css';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { wallColor, floorMat, bodyMat, silverMat, accentMat,
+         holeMat, glassMat, bulbMat, prizeMats } from './materials.js';
+
+// ------------------------
+// Scene, Kamera, Renderer
+// ------------------------
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(wallColor);
+scene.fog = new THREE.FogExp2(wallColor, 0.022);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 5, 9);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0, 2.2, 0);
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ------------------------
+// Lampu dan Lantai
+// ------------------------
+scene.add(new THREE.HemisphereLight(0xfff5e6, 0x5c5246, 0.85));
+
+const mainLight = new THREE.DirectionalLight(0xffeed6, 1.35);
+mainLight.position.set(8, 14, 10);
+mainLight.castShadow = true;
+mainLight.shadow.mapSize.set(2048, 2048);
+scene.add(mainLight);
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(100, 100), floorMat);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+floor.position.y = -0.001;
+scene.add(floor, new THREE.GridHelper(100, 100, 0xb5aa9b, 0xb5aa9b));
+
+// ------------------------
+// Buat Objek
+// ------------------------
+function add(parent, geo, mat, [x, y, z] = [0, 0, 0], [rx, ry, rz] = [0, 0, 0]) {
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.rotation.set(rx, ry, rz);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+const machine = new THREE.Group();
+scene.add(machine);
+
+add(machine, new THREE.BoxGeometry(4.2, 1.0, 4.2), bodyMat, [0, 0.5, 0]);
+add(machine, new THREE.BoxGeometry(3.8, 0.05, 3.8), silverMat, [0, 1.0, 0]);
+
+// Pillar dan trim
+const pillarGeo = new THREE.BoxGeometry(0.18, 3.8, 0.18);
+const trimZ = new THREE.BoxGeometry(3.74, 0.2, 0.16);
+const trimX = new THREE.BoxGeometry(0.16, 0.2, 3.74);
+
+for (const s of [-1, 1]) {
+  add(machine, pillarGeo, silverMat, [-1.96, 2.9, 1.96 * s]);
+  add(machine, pillarGeo, silverMat, [1.96, 2.9, 1.96 * s]);
+
+  add(machine, trimX, bodyMat, [1.96 * s, 1.0, 0]);
+  add(machine, trimZ, bodyMat, [0, 1.0, 1.96 * s]);
+}
+// Atap
+add(machine, new THREE.BoxGeometry(4.3, 0.5, 4.3), bodyMat, [0, 5.0, 0]);
+
+// Kaca
+const kacaX = new THREE.BoxGeometry(0.04, 3.74, 3.74);
+const kacaZ = new THREE.BoxGeometry(3.74, 3.74, 0.04);
+
+for (const s of [-1, 1]) {
+  add(machine, kacaX, glassMat, [1.96 * s, 2.9, 0]).castShadow = false;
+  add(machine, kacaZ, glassMat, [0, 2.9, 1.96 * s]).castShadow = false;
+}
+
+// ------------------------
+// LOOP
+// ------------------------
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+animate();
