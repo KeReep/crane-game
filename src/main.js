@@ -182,10 +182,14 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Space' && clawState === 'idle') {
     clawState = 'dropping';
   }
+  if (e.code === 'KeyR') {
+    resetAll();
+  }
 });
 window.addEventListener('keyup', (e) => {
   keys[e.code] = false;
 });
+
 
 let clawState = 'idle'; // 'idle' | 'dropping' | 'closing' | 'lifting'
 const baseHeadY = -0.88;
@@ -288,8 +292,10 @@ const prizePositions = [
 
 const prizes = prizePositions.map(([px, pz], idx) => {
   const mat = prizeMats[idx % prizeMats.length];
+  const startPos = [px, floorTopY + prizeRadius, pz];
   const ball = add(machine, prizeGeo, mat, [px, floorTopY + prizeRadius, pz]);
   ball.userData = {
+    startPos,
     caught: false,
     falling: false,
     vy: 0
@@ -347,6 +353,24 @@ function updatePrizes() {
         ball.userData.vy = 0;
       }
     }
+  }
+}
+
+function resetAll() {
+  clawState = 'idle';
+  gripAmount = 0;
+  heldPrize = null;
+
+  clawCarriage.position.x = 0;
+  craneBridge.position.z = 0;
+  clawHead.position.y = baseHeadY;
+
+  for (const ball of prizes) {
+    const [sx, sy, sz] = ball.userData.startPos;
+    ball.position.set(sx, sy, sz);
+    ball.userData.caught = false;
+    ball.userData.falling = false;
+    ball.userData.vy = 0;
   }
 }
 

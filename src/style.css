@@ -9,3 +9,38 @@ body {
   background: #a89f91;
   font-family: system-ui, sans-serif;
 }
+
+.key-hud {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  display: flex; 
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(18, 18, 20, 0.85);
+  padding: 10px 15px;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.key-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.key-hud kbd {
+  padding: 2px 4px;
+  background: #27272a;
+  color: #ffffff;
+  border: 1px solid #3f3f46;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 12px;
+}
