@@ -150,11 +150,11 @@ const cable = add(
 );
 // Kepala capit
 const clawHead = new THREE.Group();
-clawHead.position.y = -0.88;
+clawHead.position.y = -1;
 clawCarriage.add(clawHead);
 
 // Hub capit
-add(clawHead, new THREE.CylinderGeometry(0.16, 0.16, 0.28, 16), bodyMat, [0, -0.14, 0]);
+add(clawHead, new THREE.CylinderGeometry(0.16, 0.16, 0.28, 16), bodyMat, [0, -0.1, 0]);
 
 // Geometri 3 jari capit
 const upperArmGeo = new THREE.BoxGeometry(0.06, 0.42, 0.08);
@@ -167,10 +167,9 @@ for (let i = 0; i < 3; i++) {
   clawHead.add(fingerPivot);
   fingerPivots.push(fingerPivot);
 
-  // Lengan atas perak miring keluar-bawah
+  // Lengan capit atas
   add(fingerPivot, upperArmGeo, silverMat, [0.22, -0.34, 0], [0, 0, 0.45]);
-
-  // Cakar oranye di bagian bawah melengkung masuk ke dalam
+  // Lengan capit bawah
   add(fingerPivot, tipGeo, accentMat, [0.26, -0.66, 0], [0, 0, -0.35]);
 }
 
@@ -190,14 +189,27 @@ window.addEventListener('keyup', (e) => {
 
 let clawState = 'idle'; // 'idle' | 'dropping' | 'closing' | 'lifting'
 const baseHeadY = -0.88;
-const minHeadY = -2.25;
+const minHeadY = -2.5;
 let gripAmount = 0;
+
+let heldPrize = null;
+const clawWorldPos = new THREE.Vector3();
+const prizeWorldPos = new THREE.Vector3();
+
+const dropBoxX = -1.3;
+const dropBoxZ = 1.3;
+
+function dropBall (current, target, step) {
+  const diff = target - current;
+  if (Math.abs(diff) <= step) return target;
+  return current + Math.sign(diff) * step;
+}
 
 function updateClaw() {
   const moveSpeed = 0.035;
-  const bound = 1.35;
+  const bound = 1.4;
 
-  const cableTopY = -0.20;
+  const cableTopY = 0;
   const cableLen = Math.max(0.05, cableTopY - clawHead.position.y);
   cable.scale.y = cableLen / cableBaseLen;    
   cable.position.y = (cableTopY + clawHead.position.y) * 0.5;
@@ -221,6 +233,9 @@ function updateClaw() {
     }
   } else if (clawState === 'closing') {
     gripAmount = THREE.MathUtils.lerp(gripAmount, 1, 0.12);
+    if (gripAmount > 0.55 && !heldPrize) {
+      tryGrabPrize();
+    }
     if (gripAmount > 0.95) {
       gripAmount = 1;
       clawState = 'lifting';
@@ -229,6 +244,24 @@ function updateClaw() {
     clawHead.position.y += 0.025;
     if (clawHead.position.y >= baseHeadY) {
       clawHead.position.y = baseHeadY;
+      clawState = heldPrize ? 'returning' : 'idle';
+    }
+  } else if (clawState === 'returning') {
+    clawCarriage.position.x = dropBall(clawCarriage.position.x, dropBoxX, moveSpeed);
+    craneBridge.position.z = dropBall(craneBridge.position.z, dropBoxZ, moveSpeed);
+
+    if (clawCarriage.position.x === dropBoxX && craneBridge.position.z === dropBoxZ) {
+      clawState = 'releasing';
+    }
+  } else if (clawState === 'releasing') {
+    gripAmount = THREE.MathUtils.lerp(gripAmount, 0, 0.12);
+    if (heldPrize && gripAmount < 0.25) {
+      heldPrize.userData.caught = false;
+      heldPrize.userData.falling = true;
+      heldPrize = null;
+    }
+    if (gripAmount < 0.05) {
+      gripAmount = 0;
       clawState = 'idle';
     }
   } else {
@@ -241,11 +274,89 @@ function updateClaw() {
 }
 
 // ------------------------
+// Hadiah
+// ------------------------
+const prizeRadius = 0.22
+const floorTopY = 1.025;
+const prizeGeo = new THREE.SphereGeometry(prizeRadius, 20, 20);
+
+const prizePositions = [
+  [-1.3, -1], [-0.65, -0.15], [1.4, -0.5],
+  [0, 1.2],  [0.25, -1.25],  [0.5, -0.5],
+  [1, 1.1],   [0.25, 0.2],  [0.5, 0.75]
+];
+
+const prizes = prizePositions.map(([px, pz], idx) => {
+  const mat = prizeMats[idx % prizeMats.length];
+  const ball = add(machine, prizeGeo, mat, [px, floorTopY + prizeRadius, pz]);
+  ball.userData = {
+    caught: false,
+    falling: false,
+    vy: 0
+  };
+  return ball;
+});
+
+
+function tryGrabPrize() {
+  clawHead.getWorldPosition(clawWorldPos);
+  let closest = null;
+  let bestDist = 0.45 // Batas jarak maksimal radius tangkap
+
+  for (const ball of prizes) {
+    if (ball.userData.falling) continue;
+
+    // Ambil posisi
+    ball.getWorldPosition(prizeWorldPos);
+    const dx = clawWorldPos.x - prizeWorldPos.x; // Selisih kiri kanan capit dan bola
+    const dz = clawWorldPos.z - prizeWorldPos.z; // Selisih depan belakang capit dan bola
+    const horizDist = Math.hypot(dx, dz);
+
+    if (horizDist < bestDist) {
+      bestDist = horizDist;
+      closest = ball;
+    }
+  }
+ 
+  // Ketemu bola
+  if (closest) {
+    heldPrize = closest;
+    heldPrize.userData.caught = true;
+    heldPrize.userData.falling = false;
+    heldPrize.userData.vy = 0;
+  }
+}
+
+function updatePrizes() {
+  for (const ball of prizes) {
+    if (ball === heldPrize && ball.userData.caught) {
+      clawHead.getWorldPosition(clawWorldPos);
+      ball.position.set(clawWorldPos.x, clawWorldPos.y - 0.6, clawWorldPos.z)
+    }
+    if (ball.userData.falling) {
+      ball.userData.vy -= 0.008;
+      ball.position.y += ball.userData.vy;
+
+      const inHole = Math.abs(ball.position.x - dropBoxX) < 0.35 &&
+                     Math.abs(ball.position.z - dropBoxZ) < 0.35;
+      const targetFloorY = inHole ? 0.35 : floorTopY + prizeRadius;
+
+      if (ball.position.y <= targetFloorY) {
+        ball.position.y = targetFloorY;
+        ball.userData.falling = false;
+        ball.userData.vy = 0;
+      }
+    }
+  }
+}
+
+// ------------------------
 // LOOP
 // ------------------------
 function animate() {
   requestAnimationFrame(animate);
   updateClaw();
+  updatePrizes();
   controls.update();
   renderer.render(scene, camera);
 }
