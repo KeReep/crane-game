@@ -20,7 +20,8 @@ body {
   background: rgba(18, 18, 20, 0.85);
   padding: 10px 15px;
   color: #ffffff;
-  border: 1px solid #ffffff;
+  border: 1px solid #e3e3e3;
+  border-radius: 5px;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   font-size: 16px;
   line-height: 1.4;
