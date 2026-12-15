@@ -335,8 +335,8 @@ function updatePrizes() {
       ball.userData.vy -= 0.008;
       ball.position.y += ball.userData.vy;
 
-      if (ball.position.y <= targetFloorY) {
-        ball.position.y = targetFloorY;
+      if (ball.position.y <= 0.5) {
+        ball.position.y = 0.5;
         ball.userData.falling = false;
         ball.userData.vy = 0;
       }
