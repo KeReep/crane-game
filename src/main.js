@@ -3,7 +3,6 @@ import './style.css';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { wallColor, floorMat, bodyMat, silverMat, accentMat,
          holeMat, glassMat, bulbMat, prizeMats } from './materials.js';
-import { update } from 'three/examples/jsm/libs/tween.module.js';
 
 // ------------------------
 // Scene, Kamera, Renderer
@@ -18,7 +17,7 @@ camera.position.set(0, 5, 9);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 document.body.appendChild(renderer.domElement);
 
@@ -70,8 +69,8 @@ add(machine, new THREE.BoxGeometry(3.8, 0.05, 3.8), silverMat, [0, 1.0, 0]);
 
 // Pillar dan trim
 const pillarGeo = new THREE.BoxGeometry(0.18, 5, 0.18);
-const trimZ = new THREE.BoxGeometry(3.74, 0.2, 0.16);
 const trimX = new THREE.BoxGeometry(0.16, 0.2, 3.74);
+const trimZ = new THREE.BoxGeometry(3.74, 0.2, 0.16);
 
 for (const s of [-1, 1]) {
   add(machine, pillarGeo, silverMat, [-1.96, 2.9, 1.96 * s]);
@@ -94,7 +93,7 @@ for (const s of [-1, 1]) {
 
 // Drop Zone
 add(machine, new THREE.BoxGeometry(1.1, 0.55, 1.1), accentMat, [-1.3, 1.30, 1.3]);
-add(machine, new THREE.BoxGeometry(0.9, 0.02, 0.9), holeMat, [-1.3, 1.585, 1.3]);
+add(machine, new THREE.BoxGeometry(0.9, 0.02, 0.9), holeMat, [-1.3, 1.58, 1.3]);
 
 const dropTrimX = new THREE.BoxGeometry(0.1, 0.05, 0.9);
 const dropTrimZ = new THREE.BoxGeometry(1.1, 0.05, 0.1);
@@ -116,7 +115,7 @@ machine.add(bulbLight);
 // Crane
 // ------------------------
 const cranePillarGeo = new THREE.BoxGeometry(0.15, 1, 0.15);
-const relCraneGeo = new THREE.CylinderGeometry(0.05, 0.05, 3.7, 16)
+const relCraneGeo = new THREE.CylinderGeometry(0.05, 0.05, 3.7, 16);
 
 for (const s of [-1, 1]) {
   add(machine, cranePillarGeo, bodyMat, [1.78, 4.8, 1.78 * s]);
@@ -190,9 +189,8 @@ window.addEventListener('keyup', (e) => {
   keys[e.code] = false;
 });
 
-
-let clawState = 'idle'; // 'idle' | 'dropping' | 'closing' | 'lifting'
-const baseHeadY = -0.88;
+let clawState = 'idle'; // 'idle' | 'dropping' | 'closing' | 'lifting' | 'returning'
+const baseHeadY = -1;
 const minHeadY = -2.5;
 let gripAmount = 0;
 
@@ -203,18 +201,22 @@ const prizeWorldPos = new THREE.Vector3();
 const dropBoxX = -1.3;
 const dropBoxZ = 1.3;
 
-function dropBall (current, target, step) {
+function moveTo (current, target, step) {
   const diff = target - current;
   if (Math.abs(diff) <= step) return target;
   return current + Math.sign(diff) * step;
 }
 
+// ------------------------
+// Game
+// ------------------------
 function updateClaw() {
   const moveSpeed = 0.035;
   const bound = 1.4;
 
+  // Tambah panjang kabel berdasarkan dist ke hub capit
   const cableTopY = 0;
-  const cableLen = Math.max(0.05, cableTopY - clawHead.position.y);
+  const cableLen = cableTopY - clawHead.position.y;
   cable.scale.y = cableLen / cableBaseLen;    
   cable.position.y = (cableTopY + clawHead.position.y) * 0.5;
 
@@ -251,8 +253,8 @@ function updateClaw() {
       clawState = heldPrize ? 'returning' : 'idle';
     }
   } else if (clawState === 'returning') {
-    clawCarriage.position.x = dropBall(clawCarriage.position.x, dropBoxX, moveSpeed);
-    craneBridge.position.z = dropBall(craneBridge.position.z, dropBoxZ, moveSpeed);
+    clawCarriage.position.x = moveTo(clawCarriage.position.x, dropBoxX, moveSpeed);
+    craneBridge.position.z = moveTo(craneBridge.position.z, dropBoxZ, moveSpeed);
 
     if (clawCarriage.position.x === dropBoxX && craneBridge.position.z === dropBoxZ) {
       clawState = 'releasing';
@@ -260,7 +262,6 @@ function updateClaw() {
   } else if (clawState === 'releasing') {
     gripAmount = THREE.MathUtils.lerp(gripAmount, 0, 0.12);
     if (heldPrize && gripAmount < 0.25) {
-      heldPrize.userData.caught = false;
       heldPrize.userData.falling = true;
       heldPrize = null;
     }
@@ -280,7 +281,7 @@ function updateClaw() {
 // ------------------------
 // Hadiah
 // ------------------------
-const prizeRadius = 0.22
+const prizeRadius = 0.22;
 const floorTopY = 1.025;
 const prizeGeo = new THREE.SphereGeometry(prizeRadius, 20, 20);
 
@@ -296,7 +297,6 @@ const prizes = prizePositions.map(([px, pz], idx) => {
   const ball = add(machine, prizeGeo, mat, [px, floorTopY + prizeRadius, pz]);
   ball.userData = {
     startPos,
-    caught: false,
     falling: false,
     vy: 0
   };
@@ -307,11 +307,10 @@ const prizes = prizePositions.map(([px, pz], idx) => {
 function tryGrabPrize() {
   clawHead.getWorldPosition(clawWorldPos);
   let closest = null;
-  let bestDist = 0.45 // Batas jarak maksimal radius tangkap
+  let bestDist = 0.30; // Batas jarak maksimal radius tangkap
 
   for (const ball of prizes) {
-    if (ball.userData.falling) continue;
-
+    if(ball.position.y < floorTopY) continue;
     // Ambil posisi
     ball.getWorldPosition(prizeWorldPos);
     const dx = clawWorldPos.x - prizeWorldPos.x; // Selisih kiri kanan capit dan bola
@@ -325,17 +324,12 @@ function tryGrabPrize() {
   }
  
   // Ketemu bola
-  if (closest) {
-    heldPrize = closest;
-    heldPrize.userData.caught = true;
-    heldPrize.userData.falling = false;
-    heldPrize.userData.vy = 0;
-  }
+  if (closest) heldPrize = closest;
 }
 
 function updatePrizes() {
   for (const ball of prizes) {
-    if (ball === heldPrize && ball.userData.caught) {
+    if (ball === heldPrize) {
       clawHead.getWorldPosition(clawWorldPos);
       ball.position.set(clawWorldPos.x, clawWorldPos.y - 0.6, clawWorldPos.z)
     }
@@ -356,6 +350,8 @@ function updatePrizes() {
   }
 }
 
+
+// Reset ke default
 function resetAll() {
   clawState = 'idle';
   gripAmount = 0;
@@ -368,7 +364,6 @@ function resetAll() {
   for (const ball of prizes) {
     const [sx, sy, sz] = ball.userData.startPos;
     ball.position.set(sx, sy, sz);
-    ball.userData.caught = false;
     ball.userData.falling = false;
     ball.userData.vy = 0;
   }
