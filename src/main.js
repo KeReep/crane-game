@@ -269,8 +269,6 @@ function updateClaw() {
       gripAmount = 0;
       clawState = 'idle';
     }
-  } else {
-    gripAmount = THREE.MathUtils.lerp(gripAmount, 0, 0.1);
   }
 
   for (const pivot of fingerPivots) {
@@ -336,10 +334,6 @@ function updatePrizes() {
     if (ball.userData.falling) {
       ball.userData.vy -= 0.008;
       ball.position.y += ball.userData.vy;
-
-      const inHole = Math.abs(ball.position.x - dropBoxX) < 0.35 &&
-                     Math.abs(ball.position.z - dropBoxZ) < 0.35;
-      const targetFloorY = inHole ? 0.35 : floorTopY + prizeRadius;
 
       if (ball.position.y <= targetFloorY) {
         ball.position.y = targetFloorY;

@@ -5,7 +5,6 @@ export const wallColor = 0xcdbfa6;
 export const floorMat = new THREE.MeshStandardMaterial({
   color: 0xe6ddcc,
   roughness: 0.8,
-  metalness: 0,
 });
 
 export const bodyMat = new THREE.MeshStandardMaterial({
@@ -23,13 +22,11 @@ export const silverMat = new THREE.MeshStandardMaterial({
 export const accentMat = new THREE.MeshStandardMaterial({
   color: 0xf08a24,
   roughness: 0.4,
-  metalness: 0,
 });
 
 export const holeMat = new THREE.MeshStandardMaterial({
   color: 0x2a2d31,
   roughness: 0.9,
-  metalness: 0,
 });
 
 export const glassMat = new THREE.MeshPhysicalMaterial({
@@ -47,5 +44,5 @@ export const bulbMat = new THREE.MeshBasicMaterial({
 // 5 warna bola hadiah
 const prizeColors = [0xd93a2f, 0xe8861f, 0x58a63a, 0xece8de, 0x8f5cb8];
 export const prizeMats = prizeColors.map(
-  (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.3, metalness: 0 })
+  (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.3})
 );
