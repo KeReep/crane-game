@@ -269,6 +269,8 @@ function updateClaw() {
       gripAmount = 0;
       clawState = 'idle';
     }
+  } else {
+    gripAmount = THREE.MathUtils.lerp(gripAmount, 0, 0.1);
   }
 
   for (const pivot of fingerPivots) {
