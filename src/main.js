@@ -51,7 +51,7 @@ scene.add(floor, new THREE.GridHelper(100, 100, 0xb5aa9b, 0xb5aa9b));
 // ------------------------
 // Buat Objek
 // ------------------------
-function add(parent, geo, mat, [x, y, z] = [0, 0, 0], [rx, ry, rz] = [0, 0, 0]) {
+function make(parent, geo, mat, [x, y, z] = [0, 0, 0], [rx, ry, rz] = [0, 0, 0]) {
   const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);
   m.rotation.set(rx, ry, rz);
@@ -64,8 +64,8 @@ function add(parent, geo, mat, [x, y, z] = [0, 0, 0], [rx, ry, rz] = [0, 0, 0]) 
 const machine = new THREE.Group();
 scene.add(machine);
 
-add(machine, new THREE.BoxGeometry(4.2, 1.0, 4.2), bodyMat, [0, 0.5, 0]);
-add(machine, new THREE.BoxGeometry(3.8, 0.05, 3.8), silverMat, [0, 1.0, 0]);
+make(machine, new THREE.BoxGeometry(4.2, 1.0, 4.2), bodyMat, [0, 0.5, 0]);
+make(machine, new THREE.BoxGeometry(3.8, 0.05, 3.8), silverMat, [0, 1.0, 0]);
 
 // Pillar dan trim
 const pillarGeo = new THREE.BoxGeometry(0.18, 5, 0.18);
@@ -73,39 +73,39 @@ const trimX = new THREE.BoxGeometry(0.16, 0.2, 3.74);
 const trimZ = new THREE.BoxGeometry(3.74, 0.2, 0.16);
 
 for (const s of [-1, 1]) {
-  add(machine, pillarGeo, silverMat, [-1.96, 2.9, 1.96 * s]);
-  add(machine, pillarGeo, silverMat, [1.96, 2.9, 1.96 * s]);
+  make(machine, pillarGeo, silverMat, [-1.96, 2.9, 1.96 * s]);
+  make(machine, pillarGeo, silverMat, [1.96, 2.9, 1.96 * s]);
 
-  add(machine, trimX, bodyMat, [1.96 * s, 1.0, 0]);
-  add(machine, trimZ, bodyMat, [0, 1.0, 1.96 * s]);
+  make(machine, trimX, bodyMat, [1.96 * s, 1.0, 0]);
+  make(machine, trimZ, bodyMat, [0, 1.0, 1.96 * s]);
 }
 // Atap
-add(machine, new THREE.BoxGeometry(4.3, 0.5, 4.3), bodyMat, [0, 5.5, 0]);
+make(machine, new THREE.BoxGeometry(4.3, 0.5, 4.3), bodyMat, [0, 5.5, 0]);
 
 // Kaca
 const kacaX = new THREE.BoxGeometry(0.04, 5, 3.74);
 const kacaZ = new THREE.BoxGeometry(3.74, 5, 0.04);
 
 for (const s of [-1, 1]) {
-  add(machine, kacaX, glassMat, [1.96 * s, 2.9, 0]).castShadow = false;
-  add(machine, kacaZ, glassMat, [0, 2.9, 1.96 * s]).castShadow = false;
+  make(machine, kacaX, glassMat, [1.96 * s, 2.9, 0]).castShadow = false;
+  make(machine, kacaZ, glassMat, [0, 2.9, 1.96 * s]).castShadow = false;
 }
 
 // Drop Zone
-add(machine, new THREE.BoxGeometry(1.1, 0.55, 1.1), accentMat, [-1.3, 1.30, 1.3]);
-add(machine, new THREE.BoxGeometry(0.9, 0.02, 0.9), holeMat, [-1.3, 1.58, 1.3]);
+make(machine, new THREE.BoxGeometry(1.1, 0.55, 1.1), accentMat, [-1.3, 1.30, 1.3]);
+make(machine, new THREE.BoxGeometry(0.9, 0.02, 0.9), holeMat, [-1.3, 1.58, 1.3]);
 
 const dropTrimX = new THREE.BoxGeometry(0.1, 0.05, 0.9);
 const dropTrimZ = new THREE.BoxGeometry(1.1, 0.05, 0.1);
 
 for (const s of [-1, 1]) {
-  add(machine, dropTrimZ, accentMat, [-1.3, 1.6, 1.3 + 0.5 * s]);
-  add(machine, dropTrimX, accentMat, [-1.3 + 0.5 * s, 1.6, 1.3]);
+  make(machine, dropTrimZ, accentMat, [-1.3, 1.6, 1.3 + 0.5 * s]);
+  make(machine, dropTrimX, accentMat, [-1.3 + 0.5 * s, 1.6, 1.3]);
 }
 
 // Lampu
-add(machine, new THREE.CylinderGeometry(0.5, 0.45, 0.2, 16), bodyMat, [0, 5.2, 0]);
-add(machine, new THREE.SphereGeometry(0.2, 16, 16), bulbMat,[0, 5.1, 0]);
+make(machine, new THREE.CylinderGeometry(0.5, 0.45, 0.2, 16), bodyMat, [0, 5.2, 0]);
+make(machine, new THREE.SphereGeometry(0.2, 16, 16), bulbMat,[0, 5.1, 0]);
 
 const bulbLight = new THREE.PointLight(0xffeb8b, 5, 10);
 bulbLight.position.set(0, 5, 0);
@@ -118,11 +118,11 @@ const cranePillarGeo = new THREE.BoxGeometry(0.15, 1, 0.15);
 const relCraneGeo = new THREE.CylinderGeometry(0.05, 0.05, 3.7, 16);
 
 for (const s of [-1, 1]) {
-  add(machine, cranePillarGeo, bodyMat, [1.78, 4.8, 1.78 * s]);
-  add(machine, cranePillarGeo, bodyMat, [-1.78, 4.8, 1.78 * s]);
+  make(machine, cranePillarGeo, bodyMat, [1.78, 4.8, 1.78 * s]);
+  make(machine, cranePillarGeo, bodyMat, [-1.78, 4.8, 1.78 * s]);
   
-  add(machine, relCraneGeo, bodyMat, [1.78 * s, 5, 0], [Math.PI / 2, 0, 0])
-  add(machine, relCraneGeo, bodyMat, [1.78 * s, 4.5, 0], [Math.PI / 2, 0, 0])
+  make(machine, relCraneGeo, bodyMat, [1.78 * s, 5, 0], [Math.PI / 2, 0, 0])
+  make(machine, relCraneGeo, bodyMat, [1.78 * s, 4.5, 0], [Math.PI / 2, 0, 0])
 }
 
 const craneBridge = new THREE.Group();
@@ -132,17 +132,17 @@ machine.add(craneBridge);
 // Slider crane
 const sliderGeo = new THREE.BoxGeometry(0.25, 0.3, 0.5);
 for (const s of [-1, 1]) {
-  add(craneBridge, sliderGeo, accentMat, [1.78 * s, 0, 0])
+  make(craneBridge, sliderGeo, accentMat, [1.78 * s, 0, 0])
 }
-add(craneBridge, new THREE.BoxGeometry(3.6, 0.15, 0.3), silverMat,[0,0,0])
+make(craneBridge, new THREE.BoxGeometry(3.6, 0.15, 0.3), silverMat,[0,0,0])
 
 // Capit
 const clawCarriage = new THREE.Group();
 craneBridge.add(clawCarriage);
 
-add(clawCarriage, new THREE.BoxGeometry(0.45, 0.4, 0.45), accentMat, [0, 0, 0]);
+make(clawCarriage, new THREE.BoxGeometry(0.45, 0.4, 0.45), accentMat, [0, 0, 0]);
 const cableBaseLen = 0.75;
-const cable = add(
+const cable = make(
   clawCarriage,
   new THREE.CylinderGeometry(0.03, 0.03, cableBaseLen, 16),
   silverMat, [0, -0.5, 0]
@@ -153,7 +153,7 @@ clawHead.position.y = -1;
 clawCarriage.add(clawHead);
 
 // Hub capit
-add(clawHead, new THREE.CylinderGeometry(0.16, 0.16, 0.28, 16), bodyMat, [0, -0.1, 0]);
+make(clawHead, new THREE.CylinderGeometry(0.16, 0.16, 0.28, 16), bodyMat, [0, -0.1, 0]);
 
 // Geometri 3 jari capit
 const upperArmGeo = new THREE.BoxGeometry(0.06, 0.42, 0.08);
@@ -167,9 +167,9 @@ for (let i = 0; i < 3; i++) {
   fingerPivots.push(fingerPivot);
 
   // Lengan capit atas
-  add(fingerPivot, upperArmGeo, silverMat, [0.22, -0.34, 0], [0, 0, 0.45]);
+  make(fingerPivot, upperArmGeo, silverMat, [0.22, -0.34, 0], [0, 0, 0.45]);
   // Lengan capit bawah
-  add(fingerPivot, tipGeo, accentMat, [0.26, -0.66, 0], [0, 0, -0.35]);
+  make(fingerPivot, tipGeo, accentMat, [0.26, -0.66, 0], [0, 0, -0.35]);
 }
 
 // ------------------------
@@ -294,7 +294,7 @@ const prizePositions = [
 const prizes = prizePositions.map(([px, pz], idx) => {
   const mat = prizeMats[idx % prizeMats.length];
   const startPos = [px, floorTopY + prizeRadius, pz];
-  const ball = add(machine, prizeGeo, mat, [px, floorTopY + prizeRadius, pz]);
+  const ball = make(machine, prizeGeo, mat, [px, floorTopY + prizeRadius, pz]);
   ball.userData = {
     startPos,
     falling: false,
@@ -345,7 +345,6 @@ function updatePrizes() {
     }
   }
 }
-
 
 // Reset ke default
 function resetAll() {
